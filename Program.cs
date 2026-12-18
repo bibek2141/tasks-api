@@ -16,15 +16,22 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
-    if (!db.Tasks.Any())
+     try
     {
-        db.Tasks.AddRange(
-            new TaskItem { Title = "Ship cloud API", Description = "Deploy to Azure" },
-            new TaskItem { Title = "Recall pass", Description = "Rebuild useState from blank file" }
-        );
-        db.SaveChanges();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.EnsureCreated();
+        if (!db.Tasks.Any())
+        {
+            db.Tasks.AddRange(
+                new TaskItem { Title = "Ship cloud API", Description = "Deploy to Azure" },
+                new TaskItem { Title = "Recall pass", Description = "Rebuild useState from blank file" }
+            );
+            db.SaveChanges();
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"DB init failed: {ex.Message}");
     }
 }
 
